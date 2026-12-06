@@ -21,6 +21,9 @@ DIST=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$
 
 echo "==> sync dist/ → s3://$BUCKET/tools/$TOOL/ (--delete: 이 prefix 한정)"
 aws s3 sync "dist/" "s3://$BUCKET/tools/$TOOL/" --delete --profile "$AWS_PROFILE"
+# sync 는 .txt 를 charset 없는 text/plain 으로 올려 llms.txt 한글이 깨진다(2026-12-06) → charset 붙여 다시 올림
+aws s3 cp "dist/" "s3://$BUCKET/tools/$TOOL/" --recursive --exclude '*' --include '*.txt' \
+  --content-type 'text/plain; charset=utf-8' --only-show-errors --profile "$AWS_PROFILE"
 
 echo "==> invalidate /tools/$TOOL/*"
 if [[ -n "${SKIP_INVALIDATION:-}" ]]; then
